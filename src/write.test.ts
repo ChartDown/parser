@@ -10,9 +10,11 @@ import {
   EXAMPLES,
   EXAMPLES_09,
   EXAMPLES_10,
+  EXAMPLES_1_0,
   fixture,
   fixture09,
   fixture10,
+  fixture1_0,
 } from "./test-helpers.js";
 import { write, WRITTEN_VERSION } from "./write.js";
 
@@ -26,12 +28,13 @@ const meaning = (source: string) => {
 };
 
 const CHARTS = [
+  ...EXAMPLES_1_0.map((name) => [`1.0/${name}`, fixture1_0(name)] as const),
   ...EXAMPLES_10.map((name) => [`0.10/${name}`, fixture10(name)] as const),
   ...EXAMPLES_09.map((name) => [`0.9/${name}`, fixture09(name)] as const),
   ...EXAMPLES.map((name) => [name, fixture(name)] as const),
 ];
 
-describe("R-00.19 the canonical text of a chart (ChartDown 0.10, spec Appendix C)", () => {
+describe("R-00.19 the canonical text of a chart (ChartDown 0.10 to 1.0, spec Appendix C)", () => {
   it.each(CHARTS)(
     "R-00.19 %s reads back as the same chart, and writing it again is stable",
     (_, source) => {
@@ -43,10 +46,10 @@ describe("R-00.19 the canonical text of a chart (ChartDown 0.10, spec Appendix C
     },
   );
 
-  it.each(EXAMPLES_10)(
-    "R-00.19 the 0.10 example %s is written as the playground writes it",
+  it.each(EXAMPLES_1_0)(
+    "R-00.19 the 1.0 example %s is written as the playground writes it",
     (name) => {
-      const source = fixture10(name);
+      const source = fixture1_0(name);
       expect(canonical(source)).toBe(toChartDown(playgroundJson(parsePlayground(source))));
     },
   );
@@ -55,9 +58,9 @@ describe("R-00.19 the canonical text of a chart (ChartDown 0.10, spec Appendix C
     const text = canonical(
       "---\nfeel: Ballad\nchartdown: 0.6\ncapo: 2\ntitle: Open Road\nkey: G\n---\n## A\n1\n",
     );
-    expect(WRITTEN_VERSION).toBe("0.10");
+    expect(WRITTEN_VERSION).toBe("1.0");
     expect(text).toBe(
-      "---\nchartdown: 0.10\ntitle: Open Road\nkey: G\nfeel: Ballad\ncapo: 2\n---\n\n## A\n1\n",
+      "---\nchartdown: 1.0\ntitle: Open Road\nkey: G\nfeel: Ballad\ncapo: 2\n---\n\n## A\n1\n",
     );
   });
 
@@ -66,7 +69,7 @@ describe("R-00.19 the canonical text of a chart (ChartDown 0.10, spec Appendix C
       "## Verse\n> Soft\n>MD: Watch me\n> MD 1x,3x keys, bass: Out\n1 | 4\n\n## Again\n@use Verse x3\n",
     );
     expect(text).toBe(
-      "---\nchartdown: 0.10\n---\n\n## Verse\n> Soft\n> MD: Watch me\n> MD 1x,3x keys, bass: Out\n1 | 4\n\n## Again\n@use Verse 3x\n",
+      "---\nchartdown: 1.0\n---\n\n## Verse\n> Soft\n> MD: Watch me\n> MD 1x,3x keys, bass: Out\n1 | 4\n\n## Again\n@use Verse 3x\n",
     );
   });
 
@@ -75,7 +78,7 @@ describe("R-00.19 the canonical text of a chart (ChartDown 0.10, spec Appendix C
       "---\nkey: G\ntempo: 72\n---\n## A\n1\n@key G\n4\n@meter 6/8\n@tempo 58\n1\n@tempo 87 q\n5\n@tempo 58 ?\n1\n",
     );
     expect(text).toBe(
-      "---\nchartdown: 0.10\nkey: G\ntempo: 72\n---\n\n## A\n1\n4\n@meter 6/8\n@tempo 58\n1\n@tempo 87 q\n5\n@tempo 58 ?\n1\n",
+      "---\nchartdown: 1.0\nkey: G\ntempo: 72\n---\n\n## A\n1\n4\n@meter 6/8\n@tempo 58\n1\n@tempo 87 q\n5\n@tempo 58 ?\n1\n",
     );
   });
 
@@ -84,7 +87,7 @@ describe("R-00.19 the canonical text of a chart (ChartDown 0.10, spec Appendix C
       "---\nkey: G\n---\n## Verse\n1\n## Up\n> MD: Up a step\n@key A\n@use Verse\n## Out\n4\n",
     );
     expect(text).toBe(
-      "---\nchartdown: 0.10\nkey: G\n---\n\n## Verse\n1\n\n## Up\n> MD: Up a step\n@key A\n@use Verse\n\n## Out\n4\n",
+      "---\nchartdown: 1.0\nkey: G\n---\n\n## Verse\n1\n\n## Up\n> MD: Up a step\n@key A\n@use Verse\n\n## Out\n4\n",
     );
     const json = toJSON(parse(text));
     expect(json.sections.map((section) => section.rows[0]?.key)).toEqual(["G", "A", "A"]);
@@ -115,7 +118,7 @@ describe("R-00.19 the canonical text of a chart (ChartDown 0.10, spec Appendix C
 
   it("R-00.19 numbers have no trailing zeros and at most 3 decimal places", () => {
     expect(canonical("---\ntempo: 74.50\n---\n## A\n@tempo 80.0\n[p:1.5] 5\n")).toBe(
-      "---\nchartdown: 0.10\ntempo: 74.50\n---\n\n## A\n@tempo 80\n[p:1.5] 5\n",
+      "---\nchartdown: 1.0\ntempo: 74.50\n---\n\n## A\n@tempo 80\n[p:1.5] 5\n",
     );
   });
 });

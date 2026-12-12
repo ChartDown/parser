@@ -501,3 +501,172 @@ title: Open Road
   "warnings": []
 }
 ```
+
+### 2 A file saved with CRLF line endings reads the same, with the same line numbers
+
+```chartdown crlf
+---
+title: Open Road
+key: G
+---
+## Verse
+> MD: Soft start
+@foo
+1 | 4
+```
+
+```json
+{
+  "chartdown": null,
+  "meta": { "title": "Open Road", "key": "G" },
+  "key": "G",
+  "minor": false,
+  "numbering": "1m",
+  "sections": [
+    {
+      "name": "Verse",
+      "use": null,
+      "times": null,
+      "notes": [
+        { "md": true, "roles": ["everyone"], "passes": [], "text": "Soft start" }
+      ],
+      "rows": [
+        {
+          "key": "G",
+          "minor": false,
+          "meter": "4/4",
+          "tempo": null,
+          "tempoUnit": null,
+          "tempoEpm": null,
+          "bars": [
+            {
+              "number": 1,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "ending": null,
+              "dynamic": null,
+              "tempoMark": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "1", "degree": 0, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false }
+              ]
+            },
+            {
+              "number": 2,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "ending": null,
+              "dynamic": null,
+              "tempoMark": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "4", "degree": 5, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "playOrder": [
+    { "section": 0, "bar": 1, "pass": 1 },
+    { "section": 0, "bar": 2, "pass": 1 }
+  ],
+  "warnings": [
+    { "line": 7 }
+  ]
+}
+```
+
+### 2 A byte order mark at the start of the file is ignored
+
+```chartdown bom
+---
+title: Lantern
+---
+## A
+1 | 5
+```
+
+```json
+{
+  "chartdown": null,
+  "meta": { "title": "Lantern" },
+  "key": "C",
+  "minor": false,
+  "numbering": "1m",
+  "sections": [
+    {
+      "name": "A",
+      "use": null,
+      "times": null,
+      "notes": [],
+      "rows": [
+        {
+          "key": "C",
+          "minor": false,
+          "meter": "4/4",
+          "tempo": null,
+          "tempoUnit": null,
+          "tempoEpm": null,
+          "bars": [
+            {
+              "number": 1,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "ending": null,
+              "dynamic": null,
+              "tempoMark": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "1", "degree": 0, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false }
+              ]
+            },
+            {
+              "number": 2,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "ending": null,
+              "dynamic": null,
+              "tempoMark": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "5", "degree": 7, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "playOrder": [
+    { "section": 0, "bar": 1, "pass": 1 },
+    { "section": 0, "bar": 2, "pass": 1 }
+  ],
+  "warnings": []
+}
+```

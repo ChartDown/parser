@@ -16,7 +16,7 @@ checks it gives the same chart, and that writing it again changes nothing.
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## Verse
@@ -35,7 +35,7 @@ x
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## A
@@ -59,7 +59,7 @@ tempo: 76
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 title: Open Road
 key: G
 tempo: 76
@@ -88,7 +88,7 @@ instruments: cello
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 instruments: cello
 ---
 
@@ -116,7 +116,7 @@ instruments: cello
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## Chorus
@@ -152,7 +152,7 @@ tempo: 76
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 key: G
 tempo: 76
 meter: 4/4
@@ -191,7 +191,7 @@ tempo: 58
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 tempo: 58
 meter: 6/8
 ---
@@ -225,7 +225,7 @@ tempo: 72 q
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 tempo: 72 q
 ---
 
@@ -260,7 +260,7 @@ tempo: 80
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 tempo: 80
 ---
 
@@ -299,7 +299,7 @@ key: G
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 key: G
 ---
 
@@ -327,7 +327,7 @@ key: G
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## A
@@ -351,7 +351,7 @@ chartdown: 0.10
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## Intro
@@ -374,7 +374,7 @@ chartdown: 0.10
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## A
@@ -392,7 +392,7 @@ chartdown: 0.10
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## A
@@ -411,7 +411,7 @@ chartdown: 0.10
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## A
@@ -427,7 +427,7 @@ chartdown: 0.10
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## A
@@ -443,7 +443,7 @@ chartdown: 0.10
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## A
@@ -459,7 +459,7 @@ chartdown: 0.10
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## A
@@ -475,7 +475,7 @@ x:2 R[ 1 3 x 5:1 ]:2 | R[ 1:2 3:2 ]
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## A
@@ -491,9 +491,43 @@ x R[ 1 3 x 5:1 ] | R[ 1 3 ]
 
 ```canonical
 ---
-chartdown: 0.10
+chartdown: 1.0
 ---
 
 ## A
 1:3 4:3 | 1:3 4:2 5:0
+```
+
+### C.4 A vamp is written :| vamp, %% once for its two bars, and feel marks and dynamics for some players in their place
+
+```chartdown
+## A
+|: 1 {drums: in} {drums: p} {half-time} | 4 {2x: f} | %% :| vamp
+5
+```
+
+```canonical
+---
+chartdown: 1.0
+---
+
+## A
+|: {half time} {drums: p} 1 {drums: in} | {2x: f} 4 | %% :| vamp
+5
+```
+
+### C.5 Optional and accented chords: parentheses around the hold, then > before ! and ~; ^ is written !
+
+```chartdown
+## A
+'(<5>):2~> 1:2 | (4) 1^>
+```
+
+```canonical
+---
+chartdown: 1.0
+---
+
+## A
+'(<5>)>~ 1 | (4) 1>!
 ```

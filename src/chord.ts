@@ -34,12 +34,21 @@ export function canonicalQuality(written: string): string {
 }
 
 /**
- * Reads one token of a bar (spec 6 to 8): `x` or `x:beats`, `%`, `=`, or a chord with its
- * marks, in the order `'` or `''` · `<` `>` · chord · `:beats` · `!` `~`. A riff, `R[ ... ]`,
- * is read by `parseRiff`. Returns undefined if unreadable.
+ * The signs a quality is made of (spec 6, ChartDown 0.11): letters, digits, `#`, `+`, `-`, `(`,
+ * `)`, `,` and the alias signs `°`, `ø` and `Δ`. Any other sign makes the chord unreadable, so a
+ * mark is never read as part of a quality.
+ */
+const QUALITY_SIGNS = /^[A-Za-z0-9#+\-(),\u00b0\u00f8\u0394]*$/;
+
+/**
+ * Reads one token of a bar (spec 6 to 8): `x` or `x:beats`, `%`, `%%`, `=`, or a chord with its
+ * marks, in the order `'` or `''` · `(` `)` · `<` `>` · chord · `:beats` · `>`, `!` or `^`, and
+ * `~` in any order. A `>` that closes a hold is not an accent: `<1>` is a hold, `<1>>` an accented
+ * hold. A riff, `R[ ... ]`, is read by `parseRiff`. Returns undefined if unreadable.
  */
 export function parseToken(token: string): BarItem | undefined {
   if (token === "%") return { type: "repeat-bar" };
+  if (token === "%%") return { type: "repeat-two", part: 1 };
   if (token === "=") return { type: "tie" };
   const rest = new RegExp(`^[xX](?::${BEATS.source})?$`).exec(token);
   if (rest) {
@@ -53,9 +62,14 @@ export function parseToken(token: string): BarItem | undefined {
   let text = token;
   let stab = false;
   let fermata = false;
-  while (/[!~]$/.test(text)) {
-    if (text.endsWith("!")) stab = true;
-    else fermata = true;
+  let accent = false;
+  while (/[!^~>]$/.test(text)) {
+    const mark = text.slice(-1);
+    // The only `>` left after `<chord` closes the hold (spec 8, 0.11).
+    if (mark === ">" && /^'{0,2}\(?</.test(text) && text.split(">").length === 2) break;
+    if (mark === "!" || mark === "^") stab = true;
+    else if (mark === "~") fermata = true;
+    else accent = true;
     text = text.slice(0, -1);
   }
 
@@ -74,11 +88,15 @@ export function parseToken(token: string): BarItem | undefined {
     shortPush = true;
     text = text.slice(2);
   } else if (push) text = text.slice(1);
+  // Parentheses around the chord and its hold: an optional chord (spec 8, 0.11). After a root
+  // they are part of the quality, as in `7(b9)`.
+  const optional = text.startsWith("(") && text.endsWith(")");
+  if (optional) text = text.slice(1, -1);
   const hold = text.startsWith("<") && text.endsWith(">");
   if (hold) text = text.slice(1, -1);
 
   const match = CHORD.exec(text);
-  if (!match) return undefined;
+  if (!match || !QUALITY_SIGNS.test(match[2] ?? "")) return undefined;
   const [, root, written = "", bass] = match;
   const quality = canonicalQuality(written);
 
@@ -92,6 +110,8 @@ export function parseToken(token: string): BarItem | undefined {
     hold,
     stab,
     fermata,
+    accent,
+    optional,
   };
   if (shortPush) chord.shortPush = true;
   if (bass !== undefined) chord.bass = bass;

@@ -29,18 +29,32 @@ export type ItemJson =
       /** 0 none, 1 eighth (`'`), 2 sixteenth (`''`). */
       push: 0 | 1 | 2;
       hold: boolean;
+      /** `!` or `^` (spec 8). */
       stab: boolean;
       fermata: boolean;
+      /** `>` after the chord (ChartDown 0.11). */
+      accent: boolean;
+      /** `( )` around the chord (ChartDown 0.11). */
+      optional: boolean;
     }
   | { type: "rest"; beats: number }
   | { type: "riff"; beats: number; notes: RiffNoteJson[] }
   | { type: "repeat" }
+  /** `%%` (ChartDown 0.11): part 1 on its first bar, part 2 alone on its second (spec 5.4). */
+  | { type: "repeat2"; part: 1 | 2 }
   | { type: "tie" };
 
 export interface CueJson {
   roles: string[];
   passes: number[];
   text: string;
+}
+
+/** A dynamic for some players or for one pass (spec 9, ChartDown 0.11). */
+export interface RoleDynamicJson {
+  roles: string[];
+  passes: number[];
+  dynamic: string;
 }
 
 export interface BarJson {
@@ -50,10 +64,17 @@ export interface BarJson {
   meter: string | null;
   repeatStart: boolean;
   repeatEnd: boolean;
+  /** For a vamp, the passes the play order gives it (spec 10, 0.11). */
   times: number | null;
+  /** The bar ends a vamp, `:| vamp` (ChartDown 0.11). */
+  vamp: boolean;
   ending: number[] | null;
   dynamic: string | null;
+  /** Dynamics for some players or for one pass (ChartDown 0.11). */
+  roleDynamics: RoleDynamicJson[];
   tempoMark: string | null;
+  /** `half`, `double` or `normal` from a feel mark (ChartDown 0.11). */
+  timeFeel: string | null;
   nav: string[];
   cues: CueJson[];
   lyric: string | null;
@@ -103,6 +124,8 @@ function itemJson(item: BarItem, share: number, key: Key, numbering: Numbering):
       return { type: "repeat" };
     case "tie":
       return { type: "tie" };
+    case "repeat-two":
+      return { type: "repeat2", part: item.part };
     case "no-chord":
       return { type: "rest", beats: share };
     case "riff": {
@@ -134,6 +157,8 @@ function itemJson(item: BarItem, share: number, key: Key, numbering: Numbering):
         hold: item.hold,
         stab: item.stab,
         fermata: item.fermata,
+        accent: item.accent,
+        optional: item.optional,
       };
   }
 }
@@ -154,9 +179,16 @@ function barJson(bar: Bar, row: Row, numbering: Numbering): BarJson {
     repeatStart: bar.repeatStart === true,
     repeatEnd: bar.repeatEnd !== undefined,
     times: bar.repeatEnd?.times ?? null,
+    vamp: bar.repeatEnd?.vamp === true,
     ending: bar.ending ?? null,
     dynamic: bar.dynamic ?? null,
+    roleDynamics: (bar.roleDynamics ?? []).map(({ roles, passes, dynamic }) => ({
+      roles,
+      passes,
+      dynamic,
+    })),
     tempoMark: bar.tempoMark ?? null,
+    timeFeel: bar.timeFeel ?? null,
     nav: bar.nav ?? [],
     cues: bar.cues.map(cue),
     lyric: bar.lyric ?? null,

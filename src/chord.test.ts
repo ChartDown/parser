@@ -10,6 +10,8 @@ const chord = (fields: object) => ({
   hold: false,
   stab: false,
   fermata: false,
+  accent: false,
+  optional: false,
   ...fields,
 });
 

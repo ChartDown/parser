@@ -794,3 +794,136 @@ instruments: cello
   ]
 }
 ```
+
+### 15 A token can carry every mark, and vamp is read in any case
+
+```chartdown
+## A
+|: ''(<6m7/5>):3>!~ 1 | 4 | %% :| VAMP
+```
+
+```json
+{
+  "chartdown": null,
+  "meta": {},
+  "key": "C",
+  "minor": false,
+  "numbering": "1m",
+  "sections": [
+    {
+      "name": "A",
+      "use": null,
+      "times": null,
+      "notes": [],
+      "rows": [
+        {
+          "key": "C",
+          "minor": false,
+          "meter": "4/4",
+          "tempo": null,
+          "tempoUnit": null,
+          "tempoEpm": null,
+          "bars": [
+            {
+              "number": 1,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": true,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "6", "degree": 9, "quality": "m7", "bass": "5", "bassDegree": 7, "beats": 3, "push": 2, "hold": true, "stab": true, "fermata": true, "accent": true, "optional": true },
+                { "type": "chord", "root": "1", "degree": 0, "quality": "", "bass": null, "bassDegree": null, "beats": 1, "push": 0, "hold": false, "stab": false, "fermata": false, "accent": false, "optional": false }
+              ]
+            },
+            {
+              "number": 2,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "4", "degree": 5, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false, "accent": false, "optional": false }
+              ]
+            },
+            {
+              "number": 3,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "repeat2", "part": 1 }
+              ]
+            },
+            {
+              "number": 4,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": true,
+              "times": 2,
+              "vamp": true,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "repeat2", "part": 2 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "playOrder": [
+    { "section": 0, "bar": 1, "pass": 1 },
+    { "section": 0, "bar": 2, "pass": 1 },
+    { "section": 0, "bar": 3, "pass": 1 },
+    { "section": 0, "bar": 4, "pass": 1 },
+    { "section": 0, "bar": 1, "pass": 2 },
+    { "section": 0, "bar": 2, "pass": 2 },
+    { "section": 0, "bar": 3, "pass": 2 },
+    { "section": 0, "bar": 4, "pass": 2 }
+  ],
+  "warnings": []
+}
+```

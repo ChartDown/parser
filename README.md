@@ -2,8 +2,8 @@
 
 The parser for **ChartDown**, a plain-text notation for Nashville Number System charts: sections,
 bars, numbers, keys, dynamics and notes for each instrument. It implements the
-[ChartDown spec 0.10](https://github.com/ChartDown/spec), reads charts written for 0.3 to
-0.10 without a warning, and writes a chart's canonical text. It has no runtime dependencies and runs the same in the browser and in Node.
+[ChartDown spec 1.0](https://github.com/ChartDown/spec) (release candidate), reads charts written
+for 0.3 to 1.0 without a warning, and writes a chart's canonical text. It has no runtime dependencies and runs the same in the browser and in Node.
 
 ```sh
 npm install chartdown
@@ -50,6 +50,15 @@ for the share of a bar each token takes; and the music director's layer format (
 `formatLayer`, `placeLayer`), which keeps a band's notes apart from the chart. See the
 [changelog](CHANGELOG.md) for what changed from 0.1.
 
+## Marks a band plays by
+
+Since ChartDown 0.11: vamps (`:| vamp`), accents (`4>`), `^` for a stab like `!`, optional chords
+(`(5)`), two-bar repeats (`%%`), feel marks (`{half time}`, `{double time}`, `{normal time}`) and
+dynamics for some players or one pass (`{drums: p}`, `{2x: f}`). In the JSON form they are
+`accent` and `optional` on chords, the `repeat2` item, and `vamp`, `timeFeel` and `roleDynamics` on
+bars. `%%` counts as two bars (spec 5.4), so it is two bars in `chart.sections`, the second holding
+only `{ type: "repeat-two", part: 2 }`. A vamp's `times` is the passes the play order gives it.
+
 ## Tempo and its beat unit
 
 A tempo can say what one beat is (spec 11.3): `tempo: 58 q.`, `@tempo 87 q`, or `58 ?` when it
@@ -76,7 +85,7 @@ Comments and spellings are not in the JSON form, so they are not kept.
 import { parse, toJSON, write } from "chartdown";
 
 write(toJSON(parse("## A\n1:3 4:1 | 5")));
-// "---\nchartdown: 0.10\n---\n\n## A\n1 4:1 | 5\n"
+// "---\nchartdown: 1.0\n---\n\n## A\n1 4:1 | 5\n"
 ```
 
 ## Conformance

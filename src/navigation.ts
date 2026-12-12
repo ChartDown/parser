@@ -38,7 +38,10 @@ interface Flat {
   ending: number[] | null;
 }
 
-/** Numbers each section's bars: 0 for a pickup, then 1, 2, ... (spec 5.3). */
+/**
+ * Numbers each section's bars: 0 for a pickup, then 1, 2, ... across its rows, repeats not
+ * expanded (spec 5.3 and 5.4). `%%` is already two bars, so it counts two.
+ */
 export function numberBars(sections: readonly Section[]): void {
   for (const section of sections) {
     let number = 0;
@@ -97,8 +100,46 @@ function plan(sections: readonly Section[], warn?: Warn): Plan {
   // Spec 9.1: a pass on a bar outside any repeat, or on a note in a section with no repeat.
   flat.forEach((item, index) => {
     if (item.ending) inRepeat.add(index);
-    if (item.bar.cues.some((cue) => cue.passes.length > 0) && !inRepeat.has(index)) {
+    const forPass = [...item.bar.cues, ...(item.bar.roleDynamics ?? [])];
+    if (forPass.some((cue) => cue.passes.length > 0) && !inRepeat.has(index)) {
       warn?.(item.line, "pass-without-repeat");
+    }
+    // Spec 7 (0.11): `%%` repeats the two bars before it in its section.
+    const [first] = item.bar.items;
+    if (first?.type === "repeat-two" && first.part === 1 && item.bar.number < 3) {
+      warn?.(item.line, "repeat-two-too-early");
+    }
+  });
+
+  // Spec 10 (0.11): a vamp plays as many passes as its endings, cues and MD notes for one pass
+  // name, at least 2, and the last is the way out. Its first ending is the loop, played on every
+  // pass but the last; its last ending plays on the way out.
+  startToEnd.forEach((end, start) => {
+    const repeat = flat[end]?.bar.repeatEnd;
+    if (!repeat?.vamp) return;
+    const section = (flat[start] as Flat).section;
+    let most = 2;
+    const name = (passes: readonly number[]) => {
+      for (const pass of passes) most = Math.max(most, pass);
+    };
+    const span: Flat[] = [];
+    for (let k = start; k < flat.length; k++) {
+      const item = flat[k] as Flat;
+      if (item.section !== section) break;
+      if (k > end && !(item.ending && !item.bar.repeatStart && !item.bar.repeatEnd)) break;
+      span.push(item);
+      if (item.ending) name(item.ending);
+      for (const cue of [...item.bar.cues, ...(item.bar.roleDynamics ?? [])]) name(cue.passes);
+    }
+    for (const note of sections[section]?.notes ?? []) name(note.passes);
+    repeat.times = most;
+    const last = Math.max(1, ...span.flatMap((item) => item.ending ?? []));
+    for (const item of span) {
+      if (!item.ending) continue;
+      const passes = new Set(item.ending);
+      if (item.ending.includes(1)) for (let pass = 1; pass < most; pass++) passes.add(pass);
+      if (last > 1 && item.ending.includes(last)) passes.add(most);
+      item.ending = [...passes];
     }
   });
   for (const section of sections) {

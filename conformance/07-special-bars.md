@@ -226,3 +226,391 @@ x | 1 x
   "warnings": []
 }
 ```
+
+### 7 %% repeats the two bars before it and lasts two bars
+
+```chartdown
+## A
+1 | 4 | %% | 5
+```
+
+```json
+{
+  "chartdown": null,
+  "meta": {},
+  "key": "C",
+  "minor": false,
+  "numbering": "1m",
+  "sections": [
+    {
+      "name": "A",
+      "use": null,
+      "times": null,
+      "notes": [],
+      "rows": [
+        {
+          "key": "C",
+          "minor": false,
+          "meter": "4/4",
+          "tempo": null,
+          "tempoUnit": null,
+          "tempoEpm": null,
+          "bars": [
+            {
+              "number": 1,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "1", "degree": 0, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false, "accent": false, "optional": false }
+              ]
+            },
+            {
+              "number": 2,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "4", "degree": 5, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false, "accent": false, "optional": false }
+              ]
+            },
+            {
+              "number": 3,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "repeat2", "part": 1 }
+              ]
+            },
+            {
+              "number": 4,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "repeat2", "part": 2 }
+              ]
+            },
+            {
+              "number": 5,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "5", "degree": 7, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false, "accent": false, "optional": false }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "playOrder": [
+    { "section": 0, "bar": 1, "pass": 1 },
+    { "section": 0, "bar": 2, "pass": 1 },
+    { "section": 0, "bar": 3, "pass": 1 },
+    { "section": 0, "bar": 4, "pass": 1 },
+    { "section": 0, "bar": 5, "pass": 1 }
+  ],
+  "warnings": []
+}
+```
+
+### 7 %% with other tokens in its bar is a warning, and the sign is skipped
+
+```chartdown
+## A
+1 | 4 | 5 %%
+```
+
+```json
+{
+  "chartdown": null,
+  "meta": {},
+  "key": "C",
+  "minor": false,
+  "numbering": "1m",
+  "sections": [
+    {
+      "name": "A",
+      "use": null,
+      "times": null,
+      "notes": [],
+      "rows": [
+        {
+          "key": "C",
+          "minor": false,
+          "meter": "4/4",
+          "tempo": null,
+          "tempoUnit": null,
+          "tempoEpm": null,
+          "bars": [
+            {
+              "number": 1,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "1", "degree": 0, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false, "accent": false, "optional": false }
+              ]
+            },
+            {
+              "number": 2,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "4", "degree": 5, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false, "accent": false, "optional": false }
+              ]
+            },
+            {
+              "number": 3,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "5", "degree": 7, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false, "accent": false, "optional": false }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "playOrder": [
+    { "section": 0, "bar": 1, "pass": 1 },
+    { "section": 0, "bar": 2, "pass": 1 },
+    { "section": 0, "bar": 3, "pass": 1 }
+  ],
+  "warnings": [
+    { "line": 2 }
+  ]
+}
+```
+
+### 7 %% with fewer than two bars before it is a warning, and still counts as two bars
+
+```chartdown
+## A
+1 | %% | 5
+```
+
+```json
+{
+  "chartdown": null,
+  "meta": {},
+  "key": "C",
+  "minor": false,
+  "numbering": "1m",
+  "sections": [
+    {
+      "name": "A",
+      "use": null,
+      "times": null,
+      "notes": [],
+      "rows": [
+        {
+          "key": "C",
+          "minor": false,
+          "meter": "4/4",
+          "tempo": null,
+          "tempoUnit": null,
+          "tempoEpm": null,
+          "bars": [
+            {
+              "number": 1,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "1", "degree": 0, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false, "accent": false, "optional": false }
+              ]
+            },
+            {
+              "number": 2,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "repeat2", "part": 1 }
+              ]
+            },
+            {
+              "number": 3,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "repeat2", "part": 2 }
+              ]
+            },
+            {
+              "number": 4,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "5", "degree": 7, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false, "accent": false, "optional": false }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "playOrder": [
+    { "section": 0, "bar": 1, "pass": 1 },
+    { "section": 0, "bar": 2, "pass": 1 },
+    { "section": 0, "bar": 3, "pass": 1 },
+    { "section": 0, "bar": 4, "pass": 1 }
+  ],
+  "warnings": [
+    { "line": 2 }
+  ]
+}
+```

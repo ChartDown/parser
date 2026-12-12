@@ -17,6 +17,7 @@ export {
   type CueJson,
   type ItemJson,
   type RiffNoteJson,
+  type RoleDynamicJson,
   type RowJson,
   type SectionJson,
 } from "./json.js";
@@ -38,12 +39,15 @@ export type {
   Numbering,
   Note,
   ParseOptions,
+  RepeatTwo,
   Riff,
   RiffNote,
   Role,
+  RoleDynamic,
   Row,
   Section,
   TempoMark,
+  TimeFeel,
   Warning,
   WarningCode,
 } from "./types.js";

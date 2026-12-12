@@ -17,6 +17,13 @@ export const EXAMPLES_09 = ["lantern-bay", "northbound", "open-road", "syntax-to
 /** The ChartDown 0.10 examples of github.com/ChartDown/spec at d9a6768, in `fixtures/0.10`. */
 export const EXAMPLES_10 = ["lantern-bay", "northbound", "open-road", "syntax-tour"] as const;
 
+/** The ChartDown 1.0 (release candidate) examples of github.com/ChartDown/spec at 861bf03, in `fixtures/1.0`. */
+export const EXAMPLES_1_0 = ["lantern-bay", "northbound", "open-road", "syntax-tour"] as const;
+
+export function fixture1_0(name: string): string {
+  return readFileSync(new URL(`../fixtures/1.0/${name}.chartdown`, import.meta.url), "utf8");
+}
+
 export function fixture10(name: string): string {
   return readFileSync(new URL(`../fixtures/0.10/${name}.chartdown`, import.meta.url), "utf8");
 }

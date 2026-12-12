@@ -35,6 +35,9 @@ export type Dynamic = "pp" | "p" | "mp" | "mf" | "f" | "ff" | "cresc" | "decresc
 /** Tempo marks, reserved words in `{ }` (spec 9): `{rit}`, `{accel}` and `{a tempo}`. */
 export type TempoMark = "rit" | "accel" | "atempo";
 
+/** Feel marks, reserved words in `{ }` (spec 9, ChartDown 0.11): `{half time}`, `{double time}`, `{normal time}`. */
+export type TimeFeel = "half" | "double" | "normal";
+
 /** Navigation marks, reserved words in `{ }` (spec 10.1), normalized as in the JSON form. */
 export type NavMark =
   | "segno"
@@ -63,8 +66,13 @@ export interface Chord {
   /** The push is a sixteenth note (`''`, spec 8); `push` is set too. */
   shortPush?: true;
   hold: boolean;
+  /** Short and cut off: `!`, or `^`, the housetop Nashville charts draw for it (spec 8, 0.11). */
   stab: boolean;
   fermata: boolean;
+  /** Hit hard and let ring: `>` after the chord (spec 8, ChartDown 0.11). */
+  accent: boolean;
+  /** A passing chord the players may leave out: `(5)` (spec 8, ChartDown 0.11). */
+  optional: boolean;
 }
 
 /** One note of a unison riff (spec 7.1): a root as in spec 6, or a rest. */
@@ -89,7 +97,16 @@ export interface NoChord {
   explicitBeats?: boolean;
 }
 
-export type BarItem = Chord | NoChord | Riff | { type: "repeat-bar" } | { type: "tie" };
+/**
+ * `%%`: the two bars before it, again (spec 7, ChartDown 0.11). It lasts two bars, so the parser
+ * gives it two: part 1 holds the sign with the bar's marks and cues, part 2 only the sign's rest.
+ */
+export interface RepeatTwo {
+  type: "repeat-two";
+  part: 1 | 2;
+}
+
+export type BarItem = Chord | NoChord | Riff | RepeatTwo | { type: "repeat-bar" } | { type: "tie" };
 
 export interface Cue {
   roles: Role[];
@@ -98,8 +115,16 @@ export interface Cue {
   text: string;
 }
 
+/** A dynamic for some players or for one pass: `{drums: p}`, `{2x: f}` (spec 9, ChartDown 0.11). */
+export interface RoleDynamic {
+  roles: Role[];
+  /** The passes of a repeat it is for (spec 9.1); empty for every pass. */
+  passes: number[];
+  dynamic: Dynamic;
+}
+
 export interface Bar {
-  /** Bar number in its section: 0 for a pickup, then 1, 2, ... (spec 5.3). */
+  /** Bar number in its section: 0 for a pickup, then 1, 2, ..., `%%` counting two (spec 5.4). */
   number: number;
   items: BarItem[];
   /** A pickup: an incomplete bar of this many beats that leads into the first full bar (spec 5.3). */
@@ -107,7 +132,11 @@ export interface Bar {
   /** The meter of this one bar, from `[m:N/D]` (spec 11.2). */
   meter?: Meter;
   dynamic?: Dynamic;
+  /** Dynamics for some players or for one pass, in the order written (spec 9, 0.11). */
+  roleDynamics?: RoleDynamic[];
   tempoMark?: TempoMark;
+  /** A feel mark, in effect until the next one (spec 9, ChartDown 0.11). */
+  timeFeel?: TimeFeel;
   /** Navigation marks on the bar (spec 10.1). */
   nav?: NavMark[];
   cues: Cue[];
@@ -116,7 +145,11 @@ export interface Bar {
   /** Passes this bar is played on, for example [1] or [1, 2]. */
   ending?: number[];
   repeatStart?: true;
-  repeatEnd?: { times: number };
+  /**
+   * The bar ends a repeat of `times` passes in total. A vamp (`:| vamp`, spec 10, 0.11) has no
+   * count: its `times` is the passes the play order gives it, from its endings, cues and MD notes.
+   */
+  repeatEnd?: { times: number; vamp?: true };
 }
 
 export interface Row {
@@ -199,7 +232,10 @@ export type WarningCode =
   | "nav-needs-coda"
   | "nav-needs-fine"
   | "bad-numbering"
-  | "bad-key-directive";
+  | "bad-key-directive"
+  | "repeat-two-alone"
+  | "repeat-two-too-early"
+  | "reserved-signs";
 
 export interface Warning {
   line: number;

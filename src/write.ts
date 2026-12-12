@@ -1,10 +1,10 @@
-// The canonical text of a chart (ChartDown 0.10, spec Appendix C; R-00.19).
+// The canonical text of a chart (ChartDown 0.10 to 1.0, spec Appendix C; R-00.19).
 import type { BarJson, ChartJson, ItemJson, RiffNoteJson } from "./json.js";
 import { meterBeat, readTempo } from "./tempo.js";
 import type { BeatUnit } from "./types.js";
 
 /** The version the writer declares (spec C.1). */
-export const WRITTEN_VERSION = "0.10";
+export const WRITTEN_VERSION = "1.0";
 
 /** The header fields of spec 3, in the order of its table (spec C.1). */
 const HEADER_ORDER = [
@@ -80,6 +80,7 @@ const isTimed = (item: ItemJson): item is Extract<ItemJson, { beats: number }> =
 /** One token of a bar, with its `:beats` when `shown` (spec C.5). */
 function token(item: ItemJson, shown: boolean): string {
   if (item.type === "repeat") return "%";
+  if (item.type === "repeat2") return "%%";
   if (item.type === "tie") return "=";
   const beats = shown ? `:${num(item.beats)}` : "";
   if (item.type === "rest") return `x${beats}`;
@@ -90,10 +91,12 @@ function token(item: ItemJson, shown: boolean): string {
     return `R[ ${item.notes.map(note).join(" ")} ]${beats}`;
   }
   const chord = item.root + item.quality + (item.bass ? `/${item.bass}` : "");
+  const held = item.hold ? `<${chord}>` : chord;
   return (
     ["", "'", "''"][item.push] +
-    (item.hold ? `<${chord}>` : chord) +
+    (item.optional ? `(${held})` : held) +
     beats +
+    (item.accent ? ">" : "") +
     (item.stab ? "!" : "") +
     (item.fermata ? "~" : "")
   );
@@ -108,6 +111,10 @@ function bar(b: BarJson): string {
   for (const mark of b.nav) if (NAV_START.has(mark)) parts.push(`{${NAV_TEXT[mark]}}`);
   if (b.dynamic) parts.push(`{${b.dynamic}}`);
   if (b.tempoMark) parts.push(`{${b.tempoMark === "atempo" ? "a tempo" : b.tempoMark}}`);
+  if (b.timeFeel) parts.push(`{${b.timeFeel} time}`);
+  for (const dynamic of b.roleDynamics ?? []) {
+    parts.push(`{${who(dynamic.passes, dynamic.roles)}: ${dynamic.dynamic}}`);
+  }
   const timed = b.items.filter(isTimed);
   const shown = beatsShown(timed, b.beats);
   for (const item of b.items) {
@@ -188,10 +195,15 @@ export function write(json: ChartJson): string {
       }
       const start = row.bars[0];
       const end = row.bars[row.bars.length - 1];
+      // The second bar of `%%` is part of the sign, and is not written (spec C.4, 0.11).
+      const written = row.bars.filter(
+        (b) => !(b.items.length === 1 && b.items[0]?.type === "repeat2" && b.items[0].part === 2),
+      );
+      const count = end?.vamp ? " vamp" : end?.times !== 2 ? ` ${end?.times}x` : "";
       out.push(
         (start?.repeatStart ? "|: " : "") +
-          row.bars.map(bar).join(" | ") +
-          (end?.repeatEnd ? ` :|${end.times !== 2 ? ` ${end.times}x` : ""}` : ""),
+          written.map(bar).join(" | ") +
+          (end?.repeatEnd ? ` :|${count}` : ""),
       );
     }
   }
