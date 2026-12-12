@@ -9,7 +9,20 @@ export interface SectionLength {
   total: number;
 }
 
-const plays = (bar: Bar, pass: number) => bar.ending === undefined || bar.ending.includes(pass);
+/**
+ * Whether an ending plays on a pass. In a vamp (spec 10, 0.11) the first ending is the loop, on
+ * every pass but the last, and the last ending is the way out.
+ */
+function endingPlays(
+  ending: readonly number[],
+  pass: number,
+  vamp?: { times: number; last: number },
+) {
+  if (ending.includes(pass)) return true;
+  if (!vamp) return false;
+  if (ending.includes(1) && pass < vamp.times) return true;
+  return vamp.last > 1 && ending.includes(vamp.last) && pass === vamp.times;
+}
 
 /**
  * How long a section plays (spec 10). Repeats are unrolled, and each pass plays the bars
@@ -45,13 +58,19 @@ export function sectionLength(section: Section): SectionLength {
     let last = end;
     while (bars[last + 1]?.ending !== undefined) last++;
     const times = bars[end]?.repeatEnd?.times ?? 2;
+    const span = bars.slice(from, last + 1);
+    const vamp = bars[end]?.repeatEnd?.vamp
+      ? { times, last: Math.max(1, ...span.flatMap((bar) => bar.ending ?? [])) }
+      : undefined;
     const lengths: number[] = [];
     for (let pass = 1; pass <= times; pass++) {
       lengths.push(
-        bars
-          .slice(from, last + 1)
-          .filter((bar, k) => (from + k <= end ? plays(bar, pass) : bar.ending?.includes(pass)))
-          .length,
+        span.filter((bar, k) => {
+          if (bar.ending === undefined) return from + k <= end;
+          // A vamp turns back at its `:|` on every pass but the last (spec 10, 0.11).
+          if (vamp && from + k > end && pass < times) return false;
+          return endingPlays(bar.ending, pass, vamp);
+        }).length,
       );
     }
     passLengths.push(lengths);

@@ -41,15 +41,16 @@ describe("T-107 the chartdown package on npm", () => {
   });
 });
 
-describe("T-2901 the chartdown package on npm, version 0.6.0 for ChartDown 0.10", () => {
-  it("T-2901 is version 0.6.0 of the parser for spec 0.10, with its changelog in the package", () => {
-    expect(manifest.version).toBe("0.6.0");
+describe("T-2901 the chartdown package on npm, version 1.0.0 for ChartDown 1.0", () => {
+  it("T-2901 is version 1.0.0 of the parser for spec 1.0, with its changelog in the package", () => {
+    expect(manifest.version).toBe("1.0.0");
     // The description and README name the spec the parser implements.
     expect(manifest.description).toContain(`spec ${SUPPORTED_VERSION}`);
     expect(manifest.files).toContain("CHANGELOG.md");
     const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
     // An unreleased section may come first, above the latest release.
-    expect(changelog).toMatch(/^# Changelog\n\n(## Unreleased[^\n]*\n[\s\S]*?\n)?## 0\.6\.0\n/);
+    expect(changelog).toMatch(/^# Changelog\n\n(## Unreleased[^\n]*\n[\s\S]*?\n)?## 1\.0\.0\n/);
+    expect(changelog).toContain("## 0.6.0");
     expect(changelog).toContain("## 0.5.0");
     expect(changelog).toContain("## 0.4.0");
     expect(changelog).toContain("## 0.3.0");
@@ -71,7 +72,7 @@ describe("T-2901 the chartdown package on npm, version 0.6.0 for ChartDown 0.10"
       const work = mkdtempSync(join(tmpdir(), "chartdown-pack-"));
       execFileSync("npm", ["pack", "--pack-destination", work, "--silent"], { cwd: root });
       const tarball = readdirSync(work).find((name) => name.endsWith(".tgz")) as string;
-      expect(tarball).toBe("chartdown-0.6.0.tgz");
+      expect(tarball).toBe("chartdown-1.0.0.tgz");
 
       const project = join(work, "project");
       execFileSync("mkdir", [project]);
@@ -101,14 +102,14 @@ console.log(JSON.stringify({ version: SUPPORTED_VERSION, sections: chart.section
       );
       const out = execFileSync(process.execPath, ["check.mjs"], { cwd: project }).toString();
       expect(JSON.parse(out)).toEqual({
-        // The parser reads ChartDown 0.10 since 0.6.0; Northbound still declares 0.6.
-        version: "0.10",
+        // The parser reads ChartDown 1.0 since 1.0.0; Northbound still declares 0.6.
+        version: "1.0",
         sections: 5,
         warnings: 0,
         steps: 57,
         json: "0.6",
         // Its canonical text declares the version the writer writes (spec C.1).
-        written: "chartdown: 0.10",
+        written: "chartdown: 1.0",
       });
     },
   );

@@ -24,7 +24,7 @@ function rows(source: string, options: DisplayOptions): string[] {
                 ? fmt.chord(item, row).text
                 : item.type === "riff"
                   ? `R[ ${item.notes.map((note) => (note.type === "rest" ? "x" : fmt.root(note.root, row))).join(" ")} ]`
-                  : { "no-chord": "x", "repeat-bar": "%", tie: "=" }[item.type],
+                  : { "no-chord": "x", "repeat-bar": "%", "repeat-two": "%%", tie: "=" }[item.type],
             )
             .join(" "),
         )

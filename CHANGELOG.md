@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.0.0
+
+The parser now implements [ChartDown 1.0](https://github.com/ChartDown/spec) (release candidate), which is ChartDown 0.11 with the version `1.0`. It reads charts written for 0.3 to 1.0 with no version warning, writes `chartdown: 1.0`, and passes all 200 cases of the conformance suite.
+
+### New in the language (0.11)
+
+- **Vamps (spec 10).** `:| vamp`, in any case, repeats until the MD cues the way out. The first ending is the loop, played on every pass but the last; the last ending is the way out. The play order gives a vamp as many passes as its endings, cues, dynamics and MD notes for one pass name, at least 2. After a D.S. or D.C. it plays its last pass only.
+- **Accents and stabs (spec 8).** `4>` is an accent; `1^` is a stab, the same as `1!`. A `>` right after `<chord` closes the hold, so `<1>>` is an accented hold. The marks after the chord come in any order.
+- **Optional chords (spec 8).** `(5)`, around the chord and its hold, inside the push and before `:beats`: `'(<5>):2`. After a root, parentheses stay part of the quality: `57(b9)`.
+- **Two-bar repeats (spec 7).** `%%` repeats the two bars before it and counts as two bars. With other tokens in its bar, or in a pickup or a one-bar meter, it is a warning and is skipped. With fewer than two bars before it in its section, it is a warning and still counts as two.
+- **Feel marks (spec 9).** `{half time}`, `{double time}` and `{normal time}`, in any case, with dots, spaces or hyphens: `{Half-Time}`.
+- **Dynamics for some players or one pass (spec 9).** `{drums: p}`, `{2x: f}`, `{2x bass: ff}`. Only dynamics take players and passes: `{drums: rit}` is still a cue.
+- **Bar numbers (spec 5.4).** From 1 in each section across its rows, repeats not expanded, a pickup bar 0, `%%` counting two.
+
+### Changes in how a 0.10 chart reads
+
+- A quality with a sign outside the list in spec 6 (`1^7`, `1:2/3`, `5*`) can't be read: the token is a `bad-token` warning and the rest of the bar still reads. Before, it passed through as the quality.
+- `1^` is a stab and `1>` an accent, where they were qualities. `(5)` is an optional chord, where it was a warning.
+- `{half time}`, `{double time}` and `{normal time}` are feel marks, not cues.
+- `{drums: p}`, `{2x: f}` and other dynamics with players or passes are dynamics, not cues.
+- Braces with only signs (`{<}`, `{*}`) are a warning and add nothing, where they were cues. `{}` is still ignored.
+- `%%` and `:| vamp` were warnings and now read.
+
+### New in the package
+
+- `Chord.accent` and `Chord.optional`; the `RepeatTwo` item (`{ type: "repeat-two", part: 1 | 2 }`); `Bar.timeFeel`, `Bar.roleDynamics` and `repeatEnd.vamp`; the `TimeFeel` and `RoleDynamic` types.
+- `toJSON(chart)`: `accent` and `optional` on chords, the `repeat2` item with its `part`, and `vamp`, `timeFeel` and `roleDynamics` on bars (Appendix A).
+- `write(json)` writes them where Appendix C says, and `%%` once for its two bars. `WRITTEN_VERSION` is `"1.0"`.
+- `sectionLength` counts a vamp's passes as the play order plays them.
+- New warning codes: `repeat-two-alone`, `repeat-two-too-early` and `reserved-signs`.
+- The conformance adapter's `display` shows `%%` once for its two bars.
+- The pinned conformance suite is ChartDown/spec at `861bf03` (1.0 release candidate): 200 cases, among them the new `05.4-bar-numbers.md`, and 122 parser cases also checked through the writer.
+- `READABLE_VERSIONS` reads 0.3 to 1.0; `SUPPORTED_VERSION` is `"1.0"`.
+
 ## 0.6.0
 
 The parser now implements [ChartDown 0.10](https://github.com/ChartDown/spec), and writes charts as well as reading them. The syntax doesn't change: every 0.9 chart parses the same.

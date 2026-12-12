@@ -5,12 +5,14 @@ import type { Chart, Key, Meter, ParseOptions, Row, Section, Warning } from "./t
 import { readTempo, type TempoText } from "./tempo.js";
 import { createWarning, type Warn } from "./warnings.js";
 
-/** The ChartDown version this parser reads and writes (R-00.4). */
-export const SUPPORTED_VERSION = "0.10";
+/** The ChartDown version this parser reads and writes (R-00.4): the 1.0 release candidate. */
+export const SUPPORTED_VERSION = "1.0";
 
 /**
  * The versions a chart may declare without a warning (R-00.4). Charts written for 0.4 and 0.5
- * parse the same in 0.6; a mark that was free text in them now has its meaning (spec 17).
+ * parse the same in 0.6; a mark that was free text in them now has its meaning (spec 17). 1.0
+ * reads 0.x files by its own rules, with no warning for the version (spec 3); 0.11 and 1.0 have
+ * the same syntax.
  */
 export const READABLE_VERSIONS: readonly string[] = [
   "0.3",
@@ -21,6 +23,8 @@ export const READABLE_VERSIONS: readonly string[] = [
   "0.8",
   "0.9",
   "0.10",
+  "0.11",
+  "1.0",
 ];
 
 function parseKey(text: string | undefined): Key {
@@ -44,7 +48,7 @@ function parseMeter(text: string | undefined): Meter {
 }
 
 /**
- * Parses ChartDown 0.6 text into a chart. Never throws: anything it cannot read is
+ * Parses ChartDown text, 0.3 to 1.0, into a chart. Never throws: anything it cannot read is
  * skipped and reported in `warnings` with its line number (spec 13). Instruments come
  * from `options.instruments`, or the spec's standard roles when it is not given (R-00.1).
  */

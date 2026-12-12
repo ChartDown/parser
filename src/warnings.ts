@@ -44,6 +44,10 @@ const MESSAGES: Record<WarningCode, (values: Values) => string> = {
   "nav-needs-segno": () => "D.S. needs a {segno}",
   "nav-needs-coda": (v) => `${v.mark} needs a {to coda} and a {coda}`,
   "nav-needs-fine": (v) => `${v.mark} needs a {fine}`,
+  // ChartDown 0.11, in the playground's words.
+  "repeat-two-alone": () => "%% repeats two whole bars, so it stands alone in a full bar",
+  "repeat-two-too-early": () => "%% needs two bars before it in its section",
+  "reserved-signs": (v) => `{${v.text}} is kept for later versions of ChartDown`,
 };
 
 export type Warn = (line: number, code: WarningCode, values?: Values) => void;

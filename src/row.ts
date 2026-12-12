@@ -2,7 +2,7 @@ import { layoutBeats } from "./beats.js";
 import { parseRiff, parseToken } from "./chord.js";
 import { PASS_PREFIX, parsePasses } from "./header.js";
 import { EVERYONE, type RoleResolver } from "./roles.js";
-import type { Bar, BarItem, Cue, Dynamic, Meter, NavMark, TempoMark } from "./types.js";
+import type { Bar, BarItem, Cue, Dynamic, Meter, NavMark, TempoMark, TimeFeel } from "./types.js";
 import type { Warn } from "./warnings.js";
 
 const DYNAMICS = new Set<string>(["pp", "p", "mp", "mf", "f", "ff", "cresc", "decresc"]);
@@ -19,6 +19,14 @@ const NAV_MARKS = new Set<string>([
   "dcalcoda",
   "dcalfine",
 ]);
+/** Feel marks (spec 9, 0.11), compared like reserved words and without hyphens too. */
+const FEELS: Record<string, TimeFeel> = {
+  halftime: "half",
+  doubletime: "double",
+  normaltime: "normal",
+};
+/** Braces with only ASCII signs, such as `{<}` or `{*}`, are kept for later versions (spec 9, 0.11). */
+const SIGNS_ONLY = /^[\x20-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]+$/;
 const MAX_LANDMARK_WORDS = 8;
 const CUE = /^([A-Za-z][A-Za-z,/& ]*?)\s*:\s*(.+)$/;
 
@@ -91,7 +99,18 @@ function parseBar(segment: string, ctx: RowContext): Bar {
     if (DYNAMICS.has(word)) bar.dynamic = word as Dynamic;
     else if (TEMPO_MARKS.has(word)) bar.tempoMark = word as TempoMark;
     else if (NAV_MARKS.has(word)) (bar.nav ??= []).push(word as NavMark);
-    else if (text) bar.cues.push(parseCue(text, ctx));
+    else if (FEELS[word.replace(/-/g, "")])
+      bar.timeFeel = FEELS[word.replace(/-/g, "")] as TimeFeel;
+    else if (text && SIGNS_ONLY.test(text)) ctx.warn(ctx.line, "reserved-signs", { text });
+    else if (text) {
+      const cue = parseCue(text, ctx);
+      // Only dynamics take instruments and passes; `{drums: rit}` stays a cue (spec 9, 0.11).
+      const dynamic = reserved(cue.text);
+      if ((cue.passes.length > 0 || !cue.roles.includes(EVERYONE)) && DYNAMICS.has(dynamic)) {
+        const { roles, passes } = cue;
+        (bar.roleDynamics ??= []).push({ roles, passes, dynamic: dynamic as Dynamic });
+      } else bar.cues.push(cue);
+    }
     return " ";
   });
 
@@ -125,6 +144,14 @@ function parseBar(segment: string, ctx: RowContext): Bar {
       : parseToken(token);
     if (item) bar.items.push(item);
     else ctx.warn(ctx.line, "bad-token", { token });
+  }
+  // Spec 7 (0.11): `%%` stands alone in a full bar; anywhere else the sign is skipped.
+  if (
+    bar.items.some((item) => item.type === "repeat-two") &&
+    (bar.items.length > 1 || bar.pickup !== undefined || bar.meter !== undefined)
+  ) {
+    ctx.warn(ctx.line, "repeat-two-alone");
+    bar.items = bar.items.filter((item) => item.type !== "repeat-two");
   }
   if (bar.items.length === 0) ctx.warn(ctx.line, "empty-bar");
 
@@ -169,22 +196,28 @@ export function parseRow(text: string, ctx: RowContext): Bar[] | undefined {
     rest = rest.slice(1);
   }
 
-  // `:| 3x` and `:| x3` both count the passes in total (spec 10); the default is 2.
-  let repeatEnd: { times: number } | undefined;
-  const end = /:\|\s*(?:[xX]\s*(\d+)|(\d+)\s*[xX])?\s*$/.exec(rest);
+  // `:| 3x` and `:| x3` both count the passes in total (spec 10); the default is 2. `:| vamp`, in
+  // any case, has no count: the play order gives it its passes (spec 10, 0.11).
+  let repeatEnd: Bar["repeatEnd"];
+  const end = /:\|\s*(?:[xX]\s*(\d+)|(\d+)\s*[xX]|(vamp))?\s*$/i.exec(rest);
   if (end) {
     const written = end[1] ?? end[2];
     repeatEnd = { times: written === undefined ? 2 : Number.parseInt(written, 10) };
+    if (end[3] !== undefined) repeatEnd.vamp = true;
     rest = rest.slice(0, end.index);
   } else if (rest.endsWith("|")) {
     rest = rest.slice(0, -1);
   }
 
-  const bars = rest
-    .split("|")
-    .map((segment) => segment.trim())
-    .filter(Boolean)
-    .map((segment) => parseBar(segment, ctx));
+  const bars: Bar[] = [];
+  for (const segment of rest.split("|").map((text) => text.trim())) {
+    if (!segment) continue;
+    const bar = parseBar(segment, ctx);
+    bars.push(bar);
+    // Spec 7 and 5.4 (0.11): `%%` lasts two bars; the second holds only the rest of the sign.
+    if (bar.items[0]?.type === "repeat-two")
+      bars.push({ number: 0, items: [{ type: "repeat-two", part: 2 }], cues: [] });
+  }
   const first = bars[0];
   const last = bars[bars.length - 1];
   if (first === undefined || last === undefined) return undefined;

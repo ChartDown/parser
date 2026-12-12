@@ -33,6 +33,7 @@ export interface Shown {
 const WRITTEN: Partial<Record<BarItem["type"], string>> = {
   "no-chord": "x",
   "repeat-bar": "%",
+  "repeat-two": "%%",
   tie: "=",
 };
 
@@ -58,8 +59,12 @@ export function display(source: string, options: DisplayCase): Shown {
   return {
     homeKey: keyName(formatter.homeKey),
     keys: rows.map((row) => keyName(formatter.rowKey(row))),
+    // The second bar of `%%` is part of the sign, as it is written (spec C.4, 0.11).
     rows: rows.map((row) =>
-      row.bars.map((bar) => bar.items.map((shown) => item(shown, row)).join(" ")).join(" | "),
+      row.bars
+        .filter((bar) => !(bar.items[0]?.type === "repeat-two" && bar.items[0].part === 2))
+        .map((bar) => bar.items.map((shown) => item(shown, row)).join(" "))
+        .join(" | "),
     ),
   };
 }
