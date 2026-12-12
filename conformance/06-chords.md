@@ -1688,3 +1688,111 @@ Bb9 | Eb7 | C#m | F#
   "warnings": []
 }
 ```
+
+### 6 A quality with a sign outside the list can't be read, and the rest of the bar still reads
+
+```chartdown
+## A
+1^7 4 | 1:2/3 | 5*
+```
+
+```json
+{
+  "chartdown": null,
+  "meta": {},
+  "key": "C",
+  "minor": false,
+  "numbering": "1m",
+  "sections": [
+    {
+      "name": "A",
+      "use": null,
+      "times": null,
+      "notes": [],
+      "rows": [
+        {
+          "key": "C",
+          "minor": false,
+          "meter": "4/4",
+          "tempo": null,
+          "tempoUnit": null,
+          "tempoEpm": null,
+          "bars": [
+            {
+              "number": 1,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": [
+                { "type": "chord", "root": "4", "degree": 5, "quality": "", "bass": null, "bassDegree": null, "beats": 4, "push": 0, "hold": false, "stab": false, "fermata": false, "accent": false, "optional": false }
+              ]
+            },
+            {
+              "number": 2,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": []
+            },
+            {
+              "number": 3,
+              "beats": 4,
+              "pickup": false,
+              "meter": null,
+              "repeatStart": false,
+              "repeatEnd": false,
+              "times": null,
+              "vamp": false,
+              "ending": null,
+              "dynamic": null,
+              "roleDynamics": [],
+              "tempoMark": null,
+              "timeFeel": null,
+              "nav": [],
+              "cues": [],
+              "lyric": null,
+              "items": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "playOrder": [
+    { "section": 0, "bar": 1, "pass": 1 },
+    { "section": 0, "bar": 2, "pass": 1 },
+    { "section": 0, "bar": 3, "pass": 1 }
+  ],
+  "warnings": [
+    { "line": 2 },
+    { "line": 2 },
+    { "line": 2 },
+    { "line": 2 },
+    { "line": 2 }
+  ]
+}
+```

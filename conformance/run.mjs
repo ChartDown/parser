@@ -16,7 +16,7 @@ import vm from "node:vm";
 const DIR = new URL("./", import.meta.url);
 
 // Spec sections with parser rules: each needs at least one case.
-const REQUIRED = ["2", "3", "4", "4.1", "5", "5.1", "5.2", "5.3", "6", "7", "7.1", "8", "9", "9.1",
+const REQUIRED = ["2", "3", "4", "4.1", "5", "5.1", "5.2", "5.3", "5.4", "6", "7", "7.1", "8", "9", "9.1",
   "10", "10.1", "11.1", "11.2", "11.3", "12", "13", "14", "15", "C", "C.1", "C.2", "C.3", "C.4", "C.5"];
 
 function readCases() {
@@ -26,7 +26,13 @@ function readCases() {
     for (const chunk of chunks) {
       const heading = chunk.slice(0, chunk.indexOf("\n")).trim();
       const block = lang => new RegExp("```" + lang + "\\n([\\s\\S]*?)```").exec(chunk)?.[1];
-      const source = block("chartdown"), expected = block("json"), display = block("display");
+      // A chartdown block can name how the file is saved: `crlf` line endings, a `bom` at the start (spec 2).
+      const opened = /```chartdown((?: +[a-z]+)*)\n([\s\S]*?)```/.exec(chunk);
+      const saved = opened ? opened[1].trim().split(/ +/).filter(Boolean) : [];
+      let source = opened?.[2];
+      if (source !== undefined && saved.includes("crlf")) source = source.replace(/\n/g, "\r\n");
+      if (source !== undefined && saved.includes("bom")) source = "\uFEFF" + source;
+      const expected = block("json"), display = block("display");
       const canonical = block("canonical");
       if (source === undefined || (expected === undefined) === (canonical === undefined)) {
         throw new Error(`${file}: "${heading}" needs a chartdown block and a json or canonical block`);

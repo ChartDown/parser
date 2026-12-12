@@ -1,6 +1,6 @@
-// Reference copy of the ChartDown 0.10 playground parser, used only by
+// Reference copy of the ChartDown 1.0 (release candidate) playground parser, used only by
 // src/playground.test.ts to check that the TypeScript port matches it.
-// Source: github.com/ChartDown/spec, playground/index.html at 27fb7f4 (ChartDown 0.10).
+// Source: github.com/ChartDown/spec, playground/index.html at 861bf03 (ChartDown 1.0 rc).
 // Copyright (c) 2026 ChartDown contributors. MIT License.
 // Extracted verbatim (music helpers, roles, parser, play order, JSON form and canonical text); `export` added at the end.
 "use strict";
@@ -14,6 +14,8 @@ const NUMS  = ['1','b2','2','b3','3','4','#4','5','b6','6','b7','7'];
 const DYN = new Set(['pp','p','mp','mf','f','ff','cresc','decresc']);
 // Reserved words in { } (spec 9): compared without case, dots or spaces.
 const TEMPO_MARK = {rit:'rit.', accel:'accel.', atempo:'a tempo'};
+// Spec 9 (0.11): feel marks, compared also without hyphens.
+const FEEL = {halftime:'half', doubletime:'double', normaltime:'normal'};
 // Spec 11.3: what one beat of a tempo is, in eighth notes, and how a tempo is written.
 const BEAT_EIGHTHS = {h:4, 'h.':6, q:2, 'q.':3, e:1, 'e.':1.5, s:.5};
 function readTempo(text){
@@ -76,7 +78,7 @@ const ROLE_ALIAS = {all:'all',band:'all',everyone:'all',drums:'drums',drum:'drum
 const ROLE_LABEL = {drums:'Drums',bass:'Bass',keys:'Keys',gtr:'Guitar',vox:'Vocals',sax:'Saxophone',tpt:'Trumpet',tbn:'Trombone',vln:'Violin'};
 let CUSTOM = {};
 // Spec 3: versions this parser reads. Any other is a warning, and the file is still read.
-const READABLE = ['0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9', '0.10'];
+const READABLE = ['0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9', '0.10', '0.11', '1.0'];
 const roleLabel = r => L.roles[r] || ROLE_LABEL[r] || CUSTOM[r] || (r.charAt(0).toUpperCase() + r.slice(1));
 function parseRoles(s){
   const parts = s.split(/[,\/&\s]+/).filter(Boolean).map(x => x.toLowerCase());
@@ -128,21 +130,33 @@ function normQuality(written){
   if(QUALITY_RE.test(q)) return q;
   return written.startsWith('-') ? 'm' + written.slice(1) : written;
 }
+// Spec 6 (0.11): a quality is letters, digits, # + - ( ) , and the alias signs ° ø Δ. Any other sign
+// makes the token unreadable, so marks like ^ never hide inside a quality.
+const QUALITY_CHARS = /^[A-Za-z0-9#+\-(),°øΔ]*$/;
 function parseToken(tok){
   if(tok === '%') return {t:'rep'};
+  if(tok === '%%') return {t:'rep2'};
   if(tok === '=') return {t:'tie'};
   const xm = /^[xX](?::(\d+(?:\.\d+)?))?$/.exec(tok);
   if(xm) return {t:'nc', beats:1, explicit:!!xm[1], ...(xm[1] ? {want:parseFloat(xm[1])} : {})};
-  let s = tok, push=0, hold=false, stab=false, ferm=false, beats=1, explicit=false;
-  while(/[!~]$/.test(s)){ if(s.endsWith('!')) stab = true; else ferm = true; s = s.slice(0,-1); }
+  let s = tok, push=0, hold=false, stab=false, ferm=false, accent=false, optional=false, beats=1, explicit=false;
+  // Spec 8 (0.11): ! and ^ stab (choke), ~ is a fermata, > accents. A > that closes a hold is not an accent.
+  while(/[!~^>]$/.test(s)){
+    const c = s.slice(-1);
+    if(c === '>' && /^'{0,2}\(?</.test(s) && s.split('>').length === 2) break;
+    if(c === '!' || c === '^') stab = true; else if(c === '~') ferm = true; else accent = true;
+    s = s.slice(0,-1);
+  }
   const bm = s.match(/:(\d+(?:\.\d+)?)$/);
   if(bm){ beats = parseFloat(bm[1]); explicit = true; s = s.slice(0, bm.index); }
   if(s.startsWith("''")){ push = 2; s = s.slice(2); }
   else if(s.startsWith("'")){ push = 1; s = s.slice(1); }
+  // Spec 8 (0.11): ( ) around the chord marks an optional chord.
+  if(s.startsWith('(') && s.endsWith(')')){ optional = true; s = s.slice(1,-1); }
   if(s.startsWith('<') && s.endsWith('>')){ hold = true; s = s.slice(1,-1); }
   const cm = s.match(/^([b#]?[1-7]|[A-G][b#]?)([^\/]*)(?:\/([b#]?[1-7]|[A-G][b#]?))?$/);
-  if(!cm) return null;
-  return {t:'chord', root:cm[1], q:normQuality(cm[2]), bass:cm[3]||null, beats, explicit, push, hold, stab, ferm};
+  if(!cm || !QUALITY_CHARS.test(cm[2])) return null;
+  return {t:'chord', root:cm[1], q:normQuality(cm[2]), bass:cm[3]||null, beats, explicit, push, hold, stab, ferm, accent, optional};
 }
 
 const ROOT_RE = /^(?:[b#]?[1-7]|[A-G][b#]?)$/;
@@ -172,7 +186,7 @@ function layoutBeats(list, total){
 }
 
 function parseBar(seg, n, warn, bpb){
-  const bar = {items:[], lyric:null, cues:[], dyn:null, tempo:null, nav:[], ending:null, pickup:null, meter:null, line:n};
+  const bar = {items:[], lyric:null, cues:[], dyn:null, tempo:null, nav:[], ending:null, pickup:null, meter:null, line:n, roleDyn:[], feel:null};
   seg = seg.replace(/"([^"]*)"/g, (_, t) => {
     if(t.trim().split(/\s+/).filter(Boolean).length > 8) warn(n, 'Lyric landmarks should be 8 words or fewer');
     bar.lyric = bar.lyric ? bar.lyric + ' / ' + t : t; return ' ';
@@ -183,7 +197,15 @@ function parseBar(seg, n, warn, bpb){
     if(DYN.has(w)) bar.dyn = w;
     else if(TEMPO_MARK[w]) bar.tempo = w;
     else if(NAV[w]) bar.nav.push(w);
-    else if(t) bar.cues.push(parseCue(t, n, warn));
+    else if(FEEL[w.replace(/-/g, '')]) bar.feel = FEEL[w.replace(/-/g, '')];
+    // Spec 9 (0.11): braces with only signs (ASCII punctuation) are kept for later versions.
+    else if(t && /^[\x20-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]+$/.test(t)) warn(n, '{' + t + '} is kept for later versions of ChartDown');
+    else if(t){
+      const c = parseCue(t, n, warn);
+      // Spec 9 (0.11): a dynamic for some players or for one pass.
+      if((c.passes.length || !c.roles.includes('all')) && DYN.has(normWord(c.text))) bar.roleDyn.push({roles:c.roles, passes:c.passes, dynamic:normWord(c.text)});
+      else bar.cues.push(c);
+    }
     return ' ';
   });
   seg = seg.replace(/^\s*\[p:(\d+(?:\.\d+)?)\]/, (_, p) => { bar.pickup = parseFloat(p); return ' '; });
@@ -199,6 +221,10 @@ function parseBar(seg, n, warn, bpb){
     const it = /^R\[/.test(tok) ? parseRiff(tok, n, warn) : parseToken(tok);
     if(it) bar.items.push(it); else warn(n, 'Can\u2019t read \u201c' + tok + '\u201d');
   });
+  // Spec 7 (0.11): %% stands alone in its bar.
+  if(bar.items.some(i => i.t === 'rep2') && (bar.items.length > 1 || bar.pickup !== null || bar.meter)){
+    warn(n, '%% repeats two whole bars, so it stands alone in a full bar'); bar.items = bar.items.filter(i => i.t !== 'rep2');
+  }
   if(!bar.items.length) warn(n, 'This bar has no chords');
   const total = bar.pickup || bpb;
   bar.total = total;
@@ -219,16 +245,27 @@ function parseBar(seg, n, warn, bpb){
 }
 
 function parseRow(line, n, warn, bpb){
-  let rs = false, re = false, times = 2;
+  let rs = false, re = false, times = 2, vamp = false;
   if(line.startsWith('|:')){ rs = true; line = line.slice(2); }
   else if(line.startsWith('|')) line = line.slice(1);
-  const m = line.match(/:\|\s*(?:[xX]\s*(\d+)|(\d+)\s*[xX])?\s*$/);
-  if(m){ re = true; if(m[1] || m[2]) times = parseInt(m[1] || m[2], 10); line = line.slice(0, m.index); }
+  // Spec 10 (0.11): :| vamp repeats until the MD cues the way out.
+  const m = line.match(/:\|\s*(?:[xX]\s*(\d+)|(\d+)\s*[xX]|(vamp))?\s*$/i);
+  if(m){ re = true; if(m[1] || m[2]) times = parseInt(m[1] || m[2], 10); vamp = !!m[3]; line = line.slice(0, m.index); }
   else if(line.endsWith('|')) line = line.slice(0,-1);
-  const bars = line.split('|').map(s => s.trim()).filter(Boolean).map(s => parseBar(s, n, warn, bpb));
+  const bars = [];
+  line.split('|').map(s => s.trim()).filter(Boolean).forEach(s => {
+    const b = parseBar(s, n, warn, bpb);
+    bars.push(b);
+    // Spec 7 (0.11): %% lasts two bars. The second bar holds only the rest of the sign.
+    if(b.items.length === 1 && b.items[0].t === 'rep2'){
+      b.items[0].part = 1;
+      bars.push({items:[{t:'rep2', part:2}], lyric:null, cues:[], dyn:null, tempo:null, nav:[], ending:null, pickup:null,
+        meter:null, line:n, top:bpb, total:bpb, roleDyn:[], feel:null});
+    }
+  });
   if(!bars.length) return null;
   if(rs) bars[0].rs = true;
-  if(re){ bars[bars.length-1].re = true; bars[bars.length-1].times = times; }
+  if(re){ bars[bars.length-1].re = true; bars[bars.length-1].times = times; bars[bars.length-1].vamp = vamp; }
   return {bars};
 }
 
@@ -371,7 +408,32 @@ function analyze(doc, warn){
   });
   F.forEach((f, i) => {
     if(f.b.endSet) inRep.add(i);
-    if(f.b.cues.some(c => c.passes.length) && !inRep.has(i)) warn(f.b.line, 'A cue for one pass (like 2x) needs a repeat');
+    if((f.b.cues.some(c => c.passes.length) || f.b.roleDyn.some(c => c.passes.length)) && !inRep.has(i)) warn(f.b.line, 'A cue for one pass (like 2x) needs a repeat');
+    // Spec 7 (0.11): %% repeats the two bars before it in its section.
+    if(f.b.items[0] && f.b.items[0].t === 'rep2' && f.b.items[0].part === 1 && f.b.number < 3) warn(f.b.line, '%% needs two bars before it in its section');
+  });
+  // Spec 10 (0.11): a vamp plays as many passes as its endings, cues and MD notes for one pass name, at
+  // least 2. The last pass is the way out.
+  startToRe.forEach((re, start) => {
+    if(!F[re].b.vamp) return;
+    let most = 2;
+    const note = p => { most = Math.max(most, ...p); };
+    const span = [];
+    for(let k = start; k < F.length && F[k].si === F[start].si && (k <= re || (F[k].b.endSet && !F[k].b.rs && !F[k].b.re)); k++){
+      span.push(F[k].b);
+      if(F[k].b.endSet) note(F[k].b.endSet);
+      F[k].b.cues.forEach(c => note(c.passes)); F[k].b.roleDyn.forEach(c => note(c.passes));
+    }
+    doc.sections[F[start].si].notes.forEach(t => note(t.passes));
+    F[re].b.times = most;
+    // The first ending is the loop, played on every pass but the last; the last ending is the way out.
+    const last = Math.max(1, ...span.filter(b => b.endSet).flatMap(b => b.endSet));
+    span.filter(b => b.endSet).forEach(b => {
+      const set = new Set(b.endSet);
+      if(b.endSet.includes(1)) for(let p = 1; p < most; p++) set.add(p);
+      if(last > 1 && b.endSet.includes(last)) set.add(most);
+      b.endSet = [...set];
+    });
   });
   doc.sections.forEach(s => {
     if(!s.rows.some(r => r.bars.some(b => b.re)) && !(s.useTimes > 1))
@@ -436,11 +498,12 @@ function toJSON(doc){
   const deg = (root, key, minor) => root ? rel(root, key, minor) : null;
   const item = (it, key, minor) => {
     if(it.t === 'rep') return {type:'repeat'};
+    if(it.t === 'rep2') return {type:'repeat2', part:it.part};
     if(it.t === 'tie') return {type:'tie'};
     if(it.t === 'nc') return {type:'rest', beats:it.beats};
     if(it.t === 'riff') return {type:'riff', beats:it.beats, notes:it.notes.map(n => n.rest ? {rest:true, beats:n.beats} : {root:n.root, degree:deg(n.root, key, minor), beats:n.beats})};
     return {type:'chord', root:it.root, degree:deg(it.root, key, minor), quality:it.q, bass:it.bass, bassDegree:deg(it.bass, key, minor),
-      beats:it.beats, push:it.push, hold:it.hold, stab:it.stab, fermata:it.ferm};
+      beats:it.beats, push:it.push, hold:it.hold, stab:it.stab, fermata:it.ferm, accent:it.accent, optional:it.optional};
   };
   // Spec 4.1: the JSON form names standard roles by their role name, custom ids as declared.
   const ROLE_NAME = {all:'everyone', gtr:'guitar', vox:'vocals', sax:'saxophone', tpt:'trumpet', tbn:'trombone', vln:'violin'};
@@ -458,9 +521,10 @@ function toJSON(doc){
         return {key, minor:r.minor, meter:r.meter, tempo:r.tempo, tempoUnit:unit,
           tempoEpm:unit ? r.tempo * BEAT_EIGHTHS[unit] : null, bars: r.bars.map(b => ({
           number:b.number, beats:b.total, pickup:!!b.pickup, meter:b.meter,
-          repeatStart:!!b.rs, repeatEnd:!!b.re, times:b.re ? b.times : null,
+          repeatStart:!!b.rs, repeatEnd:!!b.re, times:b.re ? b.times : null, vamp:!!b.vamp,
           ending:b.ending ? endingList(b.ending) : null,
-          dynamic:b.dyn, tempoMark:b.tempo, nav:b.nav, cues:b.cues.map(cue), lyric:b.lyric,
+          dynamic:b.dyn, roleDynamics:b.roleDyn.map(d => ({roles:roles(d.roles), passes:d.passes, dynamic:d.dynamic})),
+          tempoMark:b.tempo, timeFeel:b.feel, nav:b.nav, cues:b.cues.map(cue), lyric:b.lyric,
           items:b.items.map(it => item(it, key, r.minor))
         }))};
       })
@@ -471,7 +535,7 @@ function toJSON(doc){
 }
 
 /* ---------- Canonical text (spec Appendix C) ---------- */
-const WRITES = '0.10';
+const WRITES = '1.0';
 const HEAD_ORDER = ['instruments','title','artists','key','tempo','meter','feel','numbering'];
 const NAV_START = ['segno','coda'];
 const NAV_TEXT = {segno:'segno', coda:'coda', tocoda:'to coda', fine:'fine', ds:'D.S.', dsalcoda:'D.S. al coda',
@@ -506,6 +570,7 @@ function toChartDown(json){
   const token = (it, shown) => {
     const b = shown ? ':' + num(it.beats) : '';
     if(it.type === 'repeat') return '%';
+    if(it.type === 'repeat2') return '%%';
     if(it.type === 'tie') return '=';
     if(it.type === 'rest') return 'x' + b;
     if(it.type === 'riff'){
@@ -513,7 +578,8 @@ function toChartDown(json){
       return 'R[ ' + it.notes.map((n, k) => (n.rest ? 'x' : n.root) + (ws[k] ? ':' + num(n.beats) : '')).join(' ') + ' ]' + b;
     }
     const chord = it.root + it.quality + (it.bass ? '/' + it.bass : '');
-    return ["", "'", "''"][it.push] + (it.hold ? '<' + chord + '>' : chord) + b + (it.stab ? '!' : '') + (it.fermata ? '~' : '');
+    const held = it.hold ? '<' + chord + '>' : chord;
+    return ["", "'", "''"][it.push] + (it.optional ? '(' + held + ')' : held) + b + (it.accent ? '>' : '') + (it.stab ? '!' : '') + (it.fermata ? '~' : '');
   };
   const bar = b => {
     const parts = [];
@@ -523,6 +589,8 @@ function toChartDown(json){
     b.nav.filter(w => NAV_START.includes(w)).forEach(w => parts.push('{' + NAV_TEXT[w] + '}'));
     if(b.dynamic) parts.push('{' + b.dynamic + '}');
     if(b.tempoMark) parts.push('{' + (b.tempoMark === 'atempo' ? 'a tempo' : b.tempoMark) + '}');
+    if(b.timeFeel) parts.push('{' + b.timeFeel + ' time}');
+    (b.roleDynamics || []).forEach(d => parts.push('{' + who(d.passes, d.roles) + ': ' + d.dynamic + '}'));
     const ts = b.items.filter(timed), shown = beatsShown(ts, b.beats);
     b.items.forEach(it => parts.push(token(it, timed(it) && shown[ts.indexOf(it)])));
     b.cues.forEach(c => { const w = who(c.passes, c.roles); parts.push('{' + (w ? w + ': ' : '') + c.text + '}'); });
@@ -551,8 +619,10 @@ function toChartDown(json){
         out.push('@tempo ' + num(tempo) + (unknown ? ' ?' : unit ? ' ' + unit : ''));
       }
       const first = r.bars[0], last = r.bars[r.bars.length - 1];
-      out.push((first.repeatStart ? '|: ' : '') + r.bars.map(bar).join(' | ') +
-        (last.repeatEnd ? ' :|' + (last.times !== 2 ? ' ' + last.times + 'x' : '') : ''));
+      // Spec C.4 (0.11): the second bar of %% is part of the sign, not written.
+      const written = r.bars.filter(b => !(b.items.length === 1 && b.items[0].type === 'repeat2' && b.items[0].part === 2));
+      out.push((first.repeatStart ? '|: ' : '') + written.map(bar).join(' | ') +
+        (last.repeatEnd ? ' :|' + (last.vamp ? ' vamp' : last.times !== 2 ? ' ' + last.times + 'x' : '') : ''));
     });
   });
   return out.join('\n').replace(/[ \t]+$/gm, '') + '\n';
